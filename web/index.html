@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Inkling</title>
+  <meta name="description" content="Inkling: a free multiplayer draw-and-guess game. One player draws, everyone else races to guess the word.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" id="brand"><img src="/icon.svg" alt="" width="28" height="28"><span>Inkling</span></a>
+    <div class="top-actions">
+      <button type="button" class="ghost" id="soundBtn" title="Sound on or off">Sound: on</button>
+      <button type="button" class="ghost" id="themeBtn" title="Colour theme">Theme: system</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section id="home" class="screen">
+      <div class="home-card">
+        <h1 class="logotype">Inkling</h1>
+        <p class="tagline">One draws, everyone guesses. First to the word wins the most points.</p>
+
+        <div class="avatar-edit" aria-label="Your avatar">
+          <div class="avatar-col">
+            <button type="button" class="arrow" data-part="0" data-dir="-1" aria-label="Previous colour">&#8249;</button>
+            <button type="button" class="arrow" data-part="1" data-dir="-1" aria-label="Previous eyes">&#8249;</button>
+            <button type="button" class="arrow" data-part="2" data-dir="-1" aria-label="Previous mouth">&#8249;</button>
+          </div>
+          <div class="avatar-big" id="avatarPreview"></div>
+          <div class="avatar-col">
+            <button type="button" class="arrow" data-part="0" data-dir="1" aria-label="Next colour">&#8250;</button>
+            <button type="button" class="arrow" data-part="1" data-dir="1" aria-label="Next eyes">&#8250;</button>
+            <button type="button" class="arrow" data-part="2" data-dir="1" aria-label="Next mouth">&#8250;</button>
+          </div>
+          <button type="button" class="ghost small" id="randomAvatar">Random</button>
+        </div>
+
+        <label class="field">
+          <span>Your name</span>
+          <input id="nameInput" maxlength="20" autocomplete="nickname" placeholder="Pick a name" spellcheck="false">
+        </label>
+
+        <div class="home-buttons">
+          <button type="button" class="primary big" id="joinInvite" hidden>Join room</button>
+          <button type="button" class="primary big" id="playBtn">Play with anyone</button>
+          <button type="button" class="big" id="createBtn">Create a private room</button>
+        </div>
+
+        <form class="code-row" id="codeForm">
+          <input id="codeInput" maxlength="6" placeholder="Room code" autocomplete="off" spellcheck="false" aria-label="Room code">
+          <button type="submit">Join</button>
+        </form>
+
+        <p class="home-error" id="homeError" role="alert"></p>
+      </div>
+
+      <div class="how">
+        <h2>How to play</h2>
+        <ol>
+          <li><b>Pick a word.</b> When it's your turn, choose one of the words and draw it.</li>
+          <li><b>Guess in the chat.</b> Everyone else types guesses. Letters appear as hints over time.</li>
+          <li><b>Be quick.</b> Faster guesses score more, and the drawer scores when people get it.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Game -->
+    <section id="game" class="screen" hidden>
+      <div class="gamebar">
+        <div class="clock" id="clock" aria-label="Time left"><span id="clockNum">-</span></div>
+        <div class="round" id="roundLabel">Lobby</div>
+        <div class="word" id="wordLabel" aria-live="polite"></div>
+        <div class="room-actions">
+          <button type="button" class="ghost small" id="inviteBtn">Copy invite</button>
+          <button type="button" class="ghost small" id="leaveBtn">Leave</button>
+        </div>
+      </div>
+
+      <aside class="players" id="players" aria-label="Players"></aside>
+
+      <div class="stage">
+        <div class="paper" id="paper">
+          <canvas id="canvas" width="1600" height="1200" aria-label="Drawing"></canvas>
+          <div class="overlay" id="overlay" hidden></div>
+          <div class="reconnect" id="reconnect" hidden>Reconnecting&hellip;</div>
+        </div>
+        <div class="tools" id="tools">
+          <div class="palette" id="palette" role="radiogroup" aria-label="Colour"></div>
+          <div class="tool-group" role="radiogroup" aria-label="Brush size" id="sizes"></div>
+          <div class="tool-group" role="radiogroup" aria-label="Tool">
+            <button type="button" class="tool" data-tool="pen" title="Pen (B)" aria-label="Pen">
+              <svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z" /></svg></button>
+            <button type="button" class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser">
+              <svg viewBox="0 0 24 24"><path d="M8 20h12M5 15l8-8 6 6-6 6H9z" /></svg></button>
+            <button type="button" class="tool" data-tool="fill" title="Fill (F)" aria-label="Fill">
+              <svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7zM19 16c0 2 2 2 2 4a2 2 0 0 1-4 0c0-2 2-2 2-4z" /></svg></button>
+          </div>
+          <div class="tool-group">
+            <button type="button" class="tool" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo">
+              <svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3" /></svg></button>
+            <button type="button" class="tool" id="clearBtn" title="Clear the drawing" aria-label="Clear">
+              <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="chat" aria-label="Chat">
+        <ul class="log" id="log" aria-live="polite"></ul>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Type your guess here...">
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <div class="menu" id="playerMenu" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

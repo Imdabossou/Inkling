@@ -1,0 +1,10 @@
+{
+  "name": "Inkling",
+  "short_name": "Inkling",
+  "description": "Draw, guess and laugh with friends.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101013",
+  "theme_color": "#101013",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
