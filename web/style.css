@@ -285,6 +285,7 @@ main { flex: 1; display: flex; min-height: 0; overflow-y: auto; }
 }
 .paper {
   position: relative;
+  container-type: inline-size;
   width: 100%;
   max-width: calc((100dvh - 52px - 56px - 0.75rem - 64px - 1.6rem) * 4 / 3);
   aspect-ratio: 4 / 3;
@@ -293,6 +294,19 @@ main { flex: 1; display: flex; min-height: 0; overflow-y: auto; }
   border: 1px solid var(--line);
   background: #ffffff;
 }
+/* In the lobby there's nothing to draw: the settings panel sets the height. */
+.paper.tall {
+  aspect-ratio: auto;
+  max-width: 760px;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  /* Same grey as the overlay over a white page. */
+  background: #4f4f52;
+}
+.paper.tall canvas { display: none; }
+.paper.tall .overlay { position: static; background: none; }
 canvas {
   display: block;
   width: 100%;
@@ -305,14 +319,12 @@ canvas.can-draw { cursor: crosshair; }
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
   background: rgb(12 12 14 / 72%);
   color: #f1f1f3;
   padding: 1rem;
   overflow-y: auto;
 }
-.overlay .panel { width: min(520px, 100%); text-align: center; }
+.overlay .panel { width: min(520px, 100%); margin: auto; text-align: center; }
 .overlay h2 { margin: 0 0 0.75rem; font-size: 1.6rem; }
 .overlay p { margin: 0.35rem 0; color: #c9c9d1; }
 .overlay button { background: #f1f1f3; color: #0c0c0e; border-color: #f1f1f3; }
@@ -454,8 +466,46 @@ canvas.can-draw { cursor: crosshair; }
   z-index: 30;
 }
 
+/* Smaller drawing area: tighter panels so settings stay readable. */
+@container (max-width: 600px) {
+  .overlay { padding: 0.6rem; }
+  .overlay h2 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+  .overlay p { font-size: 0.9rem; }
+  .settings { gap: 0.35rem 0.5rem; margin: 0.5rem 0; }
+  .settings label { font-size: 0.75rem; gap: 0.15rem; }
+  .settings select, .invite-row input { padding: 0.3rem 0.5rem; font-size: 0.9rem; }
+  .settings textarea { min-height: 2.6rem; padding: 0.35rem 0.5rem; font-size: 0.9rem; }
+  .invite-row { margin: 0.3rem 0 0.5rem; }
+  .invite-row button { padding: 0.3rem 0.7rem; }
+  .overlay button.big { padding: 0.55rem; font-size: 0.95rem; }
+  .choices button { font-size: 1rem; padding: 0.5rem 0.9rem; }
+  .podium .step { width: 84px; }
+  .podium .block { font-size: 1.1rem; }
+  .gains { margin-top: 0.4rem; font-size: 0.9rem; }
+}
+
+/* ----- medium windows (half a monitor, small laptops): drawing on the left,
+   players above chat on the right ----- */
+@media (max-width: 1199px) and (min-width: 701px) {
+  #game {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-rows: auto minmax(0, auto) minmax(0, 1fr);
+    grid-template-areas: "bar bar" "stage players" "stage chat";
+  }
+  .stage { grid-row: 2 / 4; }
+  .players { max-height: 34dvh; }
+  .chat { min-height: 180px; }
+  .player .rank { display: none; }
+  .player { grid-template-columns: 34px 1fr auto; }
+  .player svg.av { width: 34px; height: 34px; }
+  .gamebar { grid-template-columns: auto auto 1fr auto; }
+  .palette { grid-template-columns: repeat(13, 20px); grid-template-rows: repeat(2, 20px); }
+  .swatch { width: 20px; height: 20px; }
+  .tool { width: 40px; height: 40px; }
+}
+
 /* ----- small screens: canvas first, chat and players side by side below ----- */
-@media (max-width: 900px) {
+@media (max-width: 700px) {
   .topbar { padding: 0.35rem 0.6rem; }
   #game {
     grid-template-columns: 42% minmax(0, 1fr);
@@ -468,7 +518,9 @@ canvas.can-draw { cursor: crosshair; }
   .gamebar { grid-template-columns: auto 1fr auto; padding: 0.3rem 0.5rem; gap: 0.5rem; }
   .round { display: none; }
   .word { font-size: 1.1rem; }
-  .paper { max-width: none; }
+  /* Keep room for the chat under the drawing. */
+  .paper.tall { max-height: calc(100dvh - 44px - 50px - 1.2rem - 170px); }
+  .paper { max-width: max(240px, calc((100dvh - 44px - 50px - 1.2rem - 100px - 170px) * 4 / 3)); }
   .tools { min-height: 0; gap: 0.35rem; }
   .palette { grid-template-columns: repeat(13, minmax(0, 20px)); grid-template-rows: repeat(2, 20px); }
   .swatch { width: 20px; height: 20px; }
@@ -479,6 +531,6 @@ canvas.can-draw { cursor: crosshair; }
   .settings { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
   .overlay h2 { font-size: 1.25rem; }
 }
-@media (max-width: 900px) and (orientation: portrait) {
+@media (max-width: 700px) and (orientation: portrait) {
   .tools.off { display: none; }
 }

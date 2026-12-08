@@ -696,6 +696,7 @@ const overlay = $("overlay");
 let settingsTimer = null;
 function renderOverlay(phaseChanged) {
   const s = state;
+  $("paper").classList.toggle("tall", s.phase === "lobby");
   if (s.phase === "drawing") { overlay.hidden = true; return; }
   // The host's lobby form is kept while they're editing it.
   if (!phaseChanged && s.phase === "lobby" && overlay.dataset.kind === "lobby") {
