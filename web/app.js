@@ -133,7 +133,7 @@ document.querySelectorAll(".avatar-edit .arrow").forEach((b) => {
 $("randomAvatar").onclick = () => { avatar = AV_PARTS.map((n) => Math.floor(Math.random() * n)); renderAvatarPreview(); };
 
 const nameInput = $("nameInput");
-nameInput.value = store.get("inkling-name", "");
+if (!nameInput.value) nameInput.value = store.get("inkling-name", "");
 nameInput.oninput = () => store.set("inkling-name", nameInput.value);
 
 const inviteMatch = location.pathname.match(/^\/r\/([A-Za-z0-9]{4,8})\/?$/);
